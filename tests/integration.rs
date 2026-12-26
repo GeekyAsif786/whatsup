@@ -239,6 +239,37 @@ fn text(out: &Output) -> String {
     )
 }
 
+#[test]
+fn completions_print_shell_scripts_to_stdout() -> TestResult {
+    for (shell, marker) in [
+        ("bash", "complete -"),
+        ("zsh", "#compdef whatsup"),
+        ("fish", "complete -c whatsup"),
+        ("powershell", "Register-ArgumentCompleter"),
+    ] {
+        let out = whatsup(&["completions", shell])?;
+        assert!(out.status.success(), "{shell}: {}", text(&out));
+        assert!(out.stderr.is_empty(), "{shell}: {}", text(&out));
+        let script = std::str::from_utf8(&out.stdout)?;
+        assert!(script.contains(marker), "{shell}: missing {marker}");
+        assert!(
+            script.contains("whatsup") && script.contains("list"),
+            "{shell}"
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn completions_require_a_supported_shell() -> TestResult {
+    for args in [&["completions"][..], &["completions", "unknown"]] {
+        let out = whatsup(args)?;
+        assert_eq!(out.status.code(), Some(2), "{}", text(&out));
+        assert!(out.stdout.is_empty(), "{}", text(&out));
+    }
+    Ok(())
+}
+
 /// The one Python test: a real `python -m http.server` is classified as
 /// "python http", counts as dev, and shows its command.
 #[test]
