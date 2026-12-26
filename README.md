@@ -66,6 +66,18 @@ $ whatsup port 5173       # what is on :5173? exit 0 = in use, 1 = free
 $ whatsup kill :5173      # asks, then stops it; -y skips the prompt, -f force-kills
 ```
 
+### Shell completions
+
+`whatsup completions <shell>` prints a completion script for Bash, Zsh, Fish, PowerShell or Elvish.
+For Zsh, add `~/.zfunc` to `fpath` before `compinit` in `~/.zshrc`, then save the script there.
+
+```sh
+mkdir -p ~/.zfunc
+whatsup completions zsh > ~/.zfunc/_whatsup
+```
+
+Restart Zsh to load it. Run `whatsup completions --help` for the accepted shell names.
+
 ### Interactive view
 
 `whatsup` on its own opens a live view of the same list. It refreshes every 2 s, keeps your

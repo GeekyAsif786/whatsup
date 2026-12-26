@@ -5,7 +5,9 @@
 use std::io::{self, BufRead, IsTerminal, Write};
 use std::process::ExitCode;
 
-use clap::{Parser, Subcommand};
+use anyhow::Context;
+use clap::{CommandFactory, Parser, Subcommand};
+use clap_complete::Shell;
 use whatsup::actions::{OsControl, Timing, stop_port};
 use whatsup::model::{Entry, StopMode};
 use whatsup::output::{self, Style};
@@ -64,6 +66,8 @@ enum Cmd {
         #[arg(short, long)]
         force: bool,
     },
+    /// Print a shell completion script to stdout
+    Completions { shell: Shell },
 }
 
 /// Accepts `3000` or `:3000`; port 0 is not a port you can look up.
@@ -107,6 +111,14 @@ fn run(cli: Cli, style: Style, stdout_tty: bool) -> anyhow::Result<u8> {
         Some(Cmd::List { json }) => list(cli.all, json, style),
         Some(Cmd::Port { port }) => port_detail(port, style),
         Some(Cmd::Kill { port, yes, force }) => kill(port, yes, force, style),
+        Some(Cmd::Completions { shell }) => {
+            let mut script = Vec::new();
+            clap_complete::generate(shell, &mut Cli::command(), "whatsup", &mut script);
+            io::stdout()
+                .write_all(&script)
+                .context("writing shell completions")?;
+            Ok(0)
+        }
     }
 }
 

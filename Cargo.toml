@@ -26,6 +26,7 @@ path = "src/lib.rs"
 [dependencies]
 anyhow = "1.0.104"
 clap = { version = "4.6.7", features = ["derive"] }
+clap_complete = "4.6.12"
 ctrlc = { version = "3.5.2", features = ["termination"] }
 netstat2 = "0.11.2"
 ratatui = { version = "0.30.2", default-features = false, features = ["crossterm", "layout-cache"] }
